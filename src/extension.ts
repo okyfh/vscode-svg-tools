@@ -1,4 +1,8 @@
-import type { ExtensionContext } from "vscode";
+import * as vscode from "vscode";
+import { SvgFileDecorationProvider } from "./SvgFileDecorationProvider";
 
-/** Entry point called by the VS Code extension host. */
-export function activate(_context: ExtensionContext): void {}
+export function activate(context: vscode.ExtensionContext): void {
+  context.subscriptions.push(
+    vscode.window.registerFileDecorationProvider(new SvgFileDecorationProvider()),
+  );
+}
