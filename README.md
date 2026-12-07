@@ -31,10 +31,18 @@ code --user-data-dir="$svg_tools_test_dir/data" \
 
 测试在真实扩展宿主中运行，检查扩展激活、文件和目录的区分、大小写后缀、文件消失、请求取消以及源文件内容保持原样。成功记录为 `A.1 file decoration checks passed`，可在临时配置目录的 `data/logs/` 下找到。测试退出后可删除该临时目录。
 
-## A.1 的设计与迭代
+## A.1 的实现与设计
 
 VS Code 启动完成后调用扩展的 `activate()`。扩展在这里注册 `SvgFileDecorationProvider`。VS Code 渲染资源条目时向提供者查询装饰数据，并负责显示标记。提供者根据 URI 和文件类型返回 `FileDecoration`，所以 SVG 还没在编辑器里打开时，资源管理器也能显示标记。
 
 文件装饰和经典 Decorator 都在事物本身之外附加信息，但此处没有用同一接口包裹原文件对象，也没有逐层委托。提供者实现 VS Code 约定的接口，把 URI 和文件元数据转换成宿主认识的装饰数据，这体现了适配的职责，代码中没有额外套一层 GoF Adapter。
 
-讨论中确认了标记和大纲可以在同一个扩展里分别注册，所以这次先实现并验证标记。实现时也检查了仅靠后缀判断的方案，它会把 `folder.svg` 误判为文件。因此在后缀匹配后再通过 `workspace.fs.stat` 确认类型，并把同名后缀目录和其中的 SVG 一起放进演示示例。
+扩展源码使用 TypeScript，并在 [tsconfig.json](tsconfig.json) 中开启严格类型检查。[SvgFileDecorationProvider](src/SvgFileDecorationProvider.ts) 单独成类，实现 VS Code 的 `FileDecorationProvider` 接口，并把标记规则封装在类里。[activate()](src/extension.ts) 是 VS Code 调用的入口函数，负责创建、注册提供者并把注册对象交给宿主管理。文件类型判断和标记生成由提供者完成。
+
+## A.1 与 AI 的协作记录
+
+**先确认怎么分步交付。** 开发前，我问 Codex，扩展是不是得等标记和大纲都做完才能注册，以及分别注册后还是不是同一个扩展。Codex 对照 VS Code 官方接口，说明同一个扩展可以分别注册这两项功能。随后我要求先做 A.1，并分阶段提交。实际提交先搭建可编译的扩展骨架（`1d6522d`），再接入文件标记和测试（`74fb2b8`），最后补运行说明和截图（`bfd3e89`）。[VS Code 扩展 API](https://code.visualstudio.com/api/references/vscode-api#FileDecorationProvider)
+
+**检查按后缀判断是否足够。** Codex 在实现时检查了一个容易漏掉的情况：文件和目录都可能以 `.svg` 结尾，而作业要求目录无标记。为此，提供者先检查后缀，再调用 `workspace.fs.stat` 确认条目是文件。Codex 用真实扩展宿主运行了[自动测试](test/file-decoration.cjs)，检查 `folder.svg` 目录无标记、其中的 `nested.SVG` 仍获得 `[]`，并读取源文件确认内容未变。随后 Codex 打开 VS Code 示例目录，确认界面上的标记与预期一致，保存了[实测截图](docs/images/vscode-svg-badge.jpg)。
+
+**检查文档能否体现分工。** A.1 提交后，我引用作业原文，指出现有交付可能还没满足 AI 协作记录的要求。Codex 回查了两个阶段的要求、已有提交和验收材料，发现原文只简述了两处取舍，于是补记了谁提出问题、怎么修正方案和用什么证据验证。上面的自动测试与界面检查由 Codex 执行，供我和组员复核。
