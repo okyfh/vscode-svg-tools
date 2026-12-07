@@ -1,0 +1,22 @@
+{
+  "name": "vscode-svg-tools",
+  "displayName": "SVG Tools",
+  "description": "Tools for inspecting SVG files in Visual Studio Code.",
+  "version": "0.0.1",
+  "publisher": "okyfh",
+  "private": true,
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./out/extension.js",
+  "scripts": {
+    "compile": "tsc -p ."
+  },
+  "devDependencies": {
+    "@types/vscode": "1.90.0",
+    "typescript": "7.0.2"
+  }
+}
