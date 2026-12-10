@@ -8,8 +8,7 @@
       "args": [
         "--extensionDevelopmentPath=${workspaceFolder}",
         "--profile-temp",
-        "${workspaceFolder}/examples/outline",
-        "${workspaceFolder}/examples/outline/flowchart.svg"
+        "${workspaceFolder}/examples/outline"
       ],
       "outFiles": ["${workspaceFolder}/out/**/*.js"],
       "preLaunchTask": "npm: compile"
