@@ -21,5 +21,8 @@
   },
   "activationEvents": [
     "onStartupFinished"
-  ]
+  ],
+  "dependencies": {
+    "saxes": "^6.0.0"
+  }
 }
