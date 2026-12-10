@@ -1,8 +1,10 @@
 # SVG Tools for VS Code
 
-Lab 1 Phase 2 · A.1 SVG 文件标记
+Lab 1 Phase 2 · A.1 SVG 文件标记与 A.2 SVG 大纲
 
 VS Code 资源管理器会在 SVG 文件右侧显示 `[]`。扩展按文件名后缀识别 SVG，不区分大小写。普通文件和目录不加标记，原文件名和内容保持不变。
+
+打开 SVG 源码时，原生「大纲 / Outline」展示元素的嵌套层级，点击元素可以定位到相应标签。A.2 的使用、测试与验证记录见 [docs/a2-outline.md](docs/a2-outline.md)。
 
 ## 本地运行
 

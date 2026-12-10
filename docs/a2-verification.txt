@@ -1,0 +1,19 @@
+A.2 verification — 2026-12-10
+
+Build: npm run compile
+Result: passed (TypeScript 7.0.2)
+
+Integration runtime: official VS Code 1.90.2 Windows x64 archive
+Entry: test/run.cjs
+Actual successful test output (excerpt):
+A.1 file decoration checks passed
+A.2 outline checks passed: hierarchy, ranges, registration, edits, malformed XML, recovery, cancellation
+Extension host exited with code: 0
+
+UI runtime: installed VS Code 1.149.0, extension development host
+Observed: native Outline lists svg, g#flowchart, rect#start, text,
+g#details, circle#step, path with their source nesting.
+Source selection after activating rect#start: line 3, column 6.
+Screenshot: images/vscode-svg-outline.jpg
+
+The excerpt omits local temporary paths and unrelated runtime warnings.
