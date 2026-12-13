@@ -17,3 +17,22 @@ Source selection after activating rect#start: line 3, column 6.
 Screenshot: images/vscode-svg-outline.jpg
 
 The excerpt omits local temporary paths and unrelated runtime warnings.
+
+Delivery recheck — 2026-12-13
+
+Runtime: VS Code 1.115.0 macOS ARM64
+Commands: npm ci, npm run compile, then VS Code extension-host test/run.cjs
+Observed log lines:
+A.1 file decoration checks passed
+A.2 outline checks passed: hierarchy, ranges, registration, edits, malformed XML, recovery, cancellation
+Extension host exited with code: 0
+
+The A.2 suite checks malformed documents such as <svg><g>, mismatched
+tags, an unfinished attribute, and an empty document. Calls through
+the registered provider verify an empty result and that g#recovered
+appears after restoring valid XML.
+
+The same suite loads examples/outline/flowchart.svg from the repository
+and verifies that the rect#start label points to the tag name on line 3,
+column 6. In the native Outline, clicking rect#start in this file also
+moved the text editor to line 3, column 6, matching the screenshot.

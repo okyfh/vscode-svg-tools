@@ -81,6 +81,17 @@ async function run() {
     cancellation.cancel();
     assert.deepEqual(getSymbols(document), []);
     assert.equal(await fs.readFile(uri.fsPath, "utf8"), source, "Outline must not write the SVG file");
+    // Check the checked-in demo, which the manual acceptance steps and screenshot use.
+    const demoUri = vscode.Uri.file(path.join(__dirname, "../examples/outline/flowchart.svg"));
+    const demo = await vscode.workspace.openTextDocument(demoUri);
+    const demoSymbols = await vscode.commands.executeCommand("vscode.executeDocumentSymbolProvider", demoUri);
+    const demoRoot = demoSymbols?.find((symbol) => symbol.name === "svg");
+    const demoGroup = demoRoot?.children.find((symbol) => symbol.name === "g#flowchart");
+    const demoRect = demoGroup?.children.find((symbol) => symbol.name === "rect#start");
+    assert.ok(demoRect, "The shipped example must expose the rect#start node from the acceptance steps");
+    assert.deepEqual(demoRect.selectionRange.start, new vscode.Position(2, 5));
+    assert.equal(demo.getText(demoRect.selectionRange), "rect");
+
     console.log("A.2 outline checks passed: hierarchy, ranges, registration, edits, malformed XML, recovery, cancellation");
   } finally {
     cancellation.dispose();
