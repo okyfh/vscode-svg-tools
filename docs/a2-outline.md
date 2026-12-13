@@ -12,7 +12,7 @@
 
 ![原生大纲中的 rect#start 定位到源码第 3 行，并展示嵌套分组和无 id 元素](images/vscode-svg-outline.jpg)
 
-截图来自实际扩展开发宿主；界面版本为 VS Code 1.149.0。截图中的 SVG 预览能力由 VS Code 提供，大纲由本扩展提供。
+截图来自实际扩展开发宿主；界面版本为 VS Code 1.149.0。截图右侧是 VS Code 的文本编辑器，左侧是 VS Code 原生大纲，节点由本扩展提供。
 
 ## 实现边界
 
@@ -26,6 +26,8 @@
 ## 自动测试
 
 测试在真实 VS Code 扩展宿主中执行，`test/run.cjs` 先回归 A.1，再执行 A.2。`test/outline.cjs` 同时直接检查提供者结果，并通过 `vscode.executeDocumentSymbolProvider` 验证实际注册与编辑后的更新。
+
+另外，自动测试通过已注册的提供者打开仓库随附的 `flowchart.svg`，确认 `rect#start` 的标签名确实位于第 3 行第 6 列。
 
 Windows PowerShell（先确保 `code` 命令在 PATH）：
 
@@ -62,6 +64,10 @@ code --user-data-dir="$svg_test_data" --extensions-dir="$svg_test_data/extension
 | XML 边界 | 注释和 CDATA 不产生伪节点；实体解码、命名空间、属性中的 `>` |
 | 编码与文件保护 | CRLF、emoji 后的偏移、大小写 SVG 后缀、取消请求、不写回源文件 |
 
+## 合并后的交付复验
+
+2026-12-13，Codex 在本机 VS Code 1.115.0 扩展宿主中重新运行了 A.1 和 A.2 的测试，两套测试均通过，宿主以状态码 0 退出。使用 **Run SVG Outline** 打开仓库随附的示例，在原生大纲点击 `rect#start`，状态栏显示第 3 行第 6 列。测试覆盖不完整 XML 下的大纲空结果及恢复，详见 [验证记录](a2-verification.txt)。
+
 ## A.2 与 AI 的协作记录
 
 **先对齐大纲要呈现的内容。** 我把作业要求中“使用 VS Code 原生 Outline”的要求和 A.1 已有实现一起交给 Codex 检查，确认 A.2 应扩展同一个插件：A.1 继续提供资源管理器标记，A.2 另外注册文档符号提供者。实现时保留根元素、嵌套容器和叶子；节点有 id 时显示 `标签名#id`，无 id 时只显示标签名。
@@ -69,3 +75,5 @@ code --user-data-dir="$svg_test_data" --extensions-dir="$svg_test_data/extension
 **检查 XML 和源码定位的边界。** 我让 Codex 核对标签嵌套、源码范围和编辑更新。实现使用 XML 解析器处理文档，而不是用正则直接找标签；测试进一步覆盖了注释、CDATA、属性中的 `>`、命名空间、中文和 emoji 后的偏移，以及缺少结束标签等输入。自动测试检查大纲节点选中范围确实截取到起始标签名，并检查元素范围和父子范围的包含关系。测试过程中还发现，VS Code 的 `vscode.executeDocumentSymbolProvider` 命令在没有符号时会返回 `undefined`，而提供者自身返回空数组；据此修正了集成测试的断言，并重新跑通测试。
 
 **根据界面现象区分插件和编辑器的问题。** 第一次调试 A.2 时，我看到大纲提示“活动编辑器无法提供大纲信息”；点击元素时，VS Code 又打开了 SVG 图像预览。我把截图交给 Codex 检查后，发现大纲节点的源码范围是正确的，问题在于 VS Code 把 `.svg` 关联到了图像预览器，预览器不提供文本大纲。于是我们只在 `examples/outline/.vscode/settings.json` 中把 A.2 示例的 SVG 默认编辑器设为文本编辑器，并调整 `Run SVG Outline` 配置，让开发宿主打开示例目录。这样设置局限在 A.2 示例，不改变 A.1 的文件标记，也不覆盖用户其他工作区的偏好。随后在实际开发宿主中观察到 `svg → g#flowchart → rect#start` 等层级，并确认选择 `rect#start` 后源码定位到第 3 行；证据见上方截图和验证记录。
+
+**合并后按交付步骤复查。** 小组成员请 Codex 从合并后的版本实际运行扩展。Codex 发现，原自动测试使用独立构造的输入，因此测试通过时，仓库示例仍可能缺少截图里的矩形。小组成员随后要求补齐交付材料，Codex 把 `rect#start` 补回示例，并让测试直接加载仓库随附的文件。最终以自动测试和界面点击验证示例、说明和截图一致，同时对照 Phase 1 的 `final` 补上 [复用评估](../README.md#a3-phase-1-代码复用评估)。
