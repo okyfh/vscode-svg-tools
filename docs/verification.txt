@@ -1,4 +1,4 @@
-A.2 verification — 2026-12-10
+A.1 and A.2 verification — 2026-12-10
 
 Build: npm run compile
 Result: passed (TypeScript 7.0.2)
@@ -36,3 +36,16 @@ The same suite loads examples/outline/flowchart.svg from the repository
 and verifies that the rect#start label points to the tag name on line 3,
 column 6. In the native Outline, clicking rect#start in this file also
 moved the text editor to line 3, column 6, matching the screenshot.
+
+Documentation recheck — 2026-12-14
+
+Runtime: VS Code 1.115.0 macOS ARM64, Node.js 24.22.1
+Build: npm run compile (passed)
+Entry: test/run.cjs in an isolated VS Code extension host
+Observed log lines (timestamps and temporary paths omitted):
+A.1 file decoration checks passed
+A.2 outline checks passed: hierarchy, ranges, registration, edits, malformed XML, recovery, cancellation
+Extension host with pid 29591 exited with code: 0, signal: unknown.
+
+This run repeated the automated suites. Figures 1 and 2 show the earlier
+UI checks. See images/vscode-svg-badge.jpg and images/vscode-svg-outline.jpg.
